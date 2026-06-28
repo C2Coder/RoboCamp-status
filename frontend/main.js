@@ -139,6 +139,11 @@ function updateInternetStatus(data) {
   }
 }
 
+function updateNetworkInterfaces(interfaces) {
+  const container = document.getElementById('networkChartsContainer');
+  container.innerHTML = '';
+}
+
 function updateLocalPages(pages) {
   const container = document.getElementById('localPagesStatus');
   container.innerHTML = pages.map(p => `
@@ -202,7 +207,6 @@ async function fetchStatus() {
     document.getElementById('cpuPercent').textContent = `${data.metrics.cpu_percent}%`;
     document.getElementById('ramPercent').textContent = `${data.metrics.ram_percent}%`;
     document.getElementById('ramText').textContent = `${data.metrics.ram_used_gb} / ${data.metrics.ram_total_gb} GB`;
-    updateNetworkInterfaces(data.metrics.network);
     updateCharts(data);
     document.getElementById('lastUpdate').textContent = `Last update: ${new Date().toLocaleTimeString()}`;
   } catch (e) {
