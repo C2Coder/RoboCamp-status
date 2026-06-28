@@ -1,7 +1,5 @@
 backend_port: 8050
 frontend_port: 3050
-ignore_interfaces:
-  - lo
-  - docker0
-  - virbr0
-  - tailscale0
+interface_aliases:
+  wlan0: "WAN"
+  enp0s31f6: "LAN"

@@ -2,7 +2,7 @@ let API_BASE = "http://localhost:8001";
 let cpuChart, ramChart;
 let networkCharts = {};
 let statsCache = {};
-const MAX_HISTORY = 900;
+const MAX_HISTORY = 30; // 5 minutes of history at 1-second intervals
 
 async function loadConfig() {
   try {
@@ -35,12 +35,13 @@ function initCharts() {
 function createNetworkChart(ifaceName) {
   const container = document.getElementById('networkChartsContainer');
   const chartWrapper = document.createElement('div');
-  chartWrapper.className = 'bg-gray-900/50 rounded p-1';
+  chartWrapper.className = ' rounded p-1';
   chartWrapper.innerHTML = `
     <div class="text-xs text-gray-300 mb-1 truncate">${ifaceName}</div>
-    <div class="chart-container h-16">
+    <div class="chart-container">
       <canvas id="netChart-${ifaceName}"></canvas>
     </div>
+    <div class="text-center text-xs font-bold" id="netPercent-${ifaceName}">-- Mbps</div>
   `;
   container.appendChild(chartWrapper);
   
@@ -50,11 +51,11 @@ function createNetworkChart(ifaceName) {
     data: {
       labels: [],
       datasets: [
-        { label: 'TX', data: [], borderColor: '#6366f1', tension: 0.3, fill: false, borderWidth: 2 },
-        { label: 'RX', data: [], borderColor: '#22c55e', tension: 0.3, fill: false, borderWidth: 2 }
+        { label: 'TX', data: [], borderColor: '#6366f1', tension: 0.2, fill: true, backgroundColor: 'rgba(99, 102, 241, 0.2)' },
+        { label: 'RX', data: [], borderColor: '#22c55e', tension: 0.2, fill: true, backgroundColor: 'rgba(34, 197, 94, 0.2)' }
       ]
     },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { display: false } }, x: { ticks: { display: false } } }, plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 6, font: { size: 8 }, color: '#9ca3af' } } } }
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { color: '#9ca3af' } }, x: { ticks: { display: false } } }, plugins: { legend: { display: false } } }
   });
 }
 
@@ -68,14 +69,15 @@ function updateStats(stats) {
         if (!data) return '';
         return `
         <div class="bg-gray-900/50 rounded p-2">
-          <div class="font-bold text-white text-xs mb-1">${label.toUpperCase()}</div>
-          <div class="text-xs">
+          <div class="font-bold text-white text-sm mb-1">${label.toUpperCase()}</div>
+          <div class="text-sm">
             <div class="text-gray-400">CPU: <span class="text-blue-400">${data.cpu.min}</span> / <span class="text-red-400">${data.cpu.max}</span> / <span class="text-indigo-400">${data.cpu.avg}</span></div>
             <div class="text-gray-400">RAM: <span class="text-blue-400">${data.ram.min}</span> / <span class="text-red-400">${data.ram.max}</span> / <span class="text-indigo-400">${data.ram.avg}</span></div>
           </div>
-          <div class="mt-1 text-xs border-t border-gray-600 pt-1">
+          <div class="mt-1 text-sm border-t border-gray-600 pt-1">
             ${Object.entries(data.network).map(([iface, net]) => `
-              <div class="truncate"><span class="text-white">${iface}:</span> TX <span class="text-blue-400">${net.sent.min}</span> / RX <span class="text-green-400">${net.recv.min}</span></div>
+              <div class="truncate"><span class="text-gray-400">${iface} TX:</span> <span class="text-blue-400">${net.sent.min}</span> / <span class="text-red-400">${net.sent.max}</span> / <span class="text-indigo-400">${net.sent.avg}</span></div>
+              <div class="truncate"><span class="text-gray-400">${iface} RX:</span> <span class="text-blue-400">${net.recv.min}</span> / <span class="text-red-400">${net.recv.max}</span> / <span class="text-indigo-400">${net.recv.avg}</span></div>
             `).join('')}
           </div>
         </div>
@@ -149,12 +151,12 @@ function updateLocalPages(pages) {
   container.innerHTML = pages.map(p => `
     <div class="flex justify-between items-center p-3 bg-gray-700/50 rounded-lg">
       <div>
-        <div class="font-bold text-white">${p.domain}</div>
-        <div class="text-sm text-gray-400">Port: ${p.http_port}</div>
+        <div class="font-bold text-white text-sm">${p.domain}</div>
+        <div class="text-gray-400 text-sm">Port: ${p.http_port}</div>
       </div>
       <div class="text-right">
-        <div class="${p.online ? 'text-green-400' : 'text-red-400'} font-bold">${p.online ? `HTTP ${p.status}` : 'Offline'}</div>
-        ${p.error ? `<div class="text-xs text-red-400">${p.error}</div>` : ''}
+        <div class="${p.online ? 'text-green-400' : 'text-red-400'} font-bold text-sm">${p.online ? `HTTP ${p.status}` : 'Offline'}</div>
+        ${p.error ? `<div class="text-red-400 text-sm">${p.error}</div>` : ''}
       </div>
     </div>
   `).join('');
@@ -191,6 +193,7 @@ function updateCharts(data) {
     chart.data.labels.push(timeLabel);
     chart.data.datasets[0].data.push(iface.sent_mbps);
     chart.data.datasets[1].data.push(iface.recv_mbps);
+    document.getElementById(`netPercent-${iface.name}`).textContent = `${iface.sent_mbps} / ${iface.recv_mbps} Mbps`;
     chart.update();
   }
   

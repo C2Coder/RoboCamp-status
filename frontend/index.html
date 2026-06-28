@@ -9,7 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="logo.svg">
   <style>
     canvas { border-radius: 6px; }
-    .chart-container { position: relative; height: 100px; }
+    .chart-container { position: relative; height: auto; }
   </style>
 </head>
 <body class="bg-gray-900 text-gray-100 font-sans">
@@ -41,17 +41,17 @@
 
     <div class="col-span-12 row-span-2 bg-gray-800 rounded-lg border border-gray-700 p-2">
       <h2 class="text-sm font-bold text-white mb-1">Network Charts</h2>
-      <div id="networkChartsContainer" class="grid grid-cols-3 gap-2 h-full"></div>
+      <div id="networkChartsContainer" class="grid grid-cols-2 gap-2 h-full"></div>
     </div>
 
-    <div class="col-span-12 row-span-1 bg-gray-800 rounded-lg border border-gray-700 p-2">
+    <div class="col-span-12 row-span-2 bg-gray-800 rounded-lg border border-gray-700 p-2 flex flex-col">
       <h2 class="text-sm font-bold text-white mb-1">Stats</h2>
-      <div id="statsContainer" class="text-xs h-16 overflow-y-auto"></div>
+      <div id="statsContainer" class="text-sm flex-1 overflow-y-auto"></div>
     </div>
 
-    <div class="col-span-12 row-span-1 bg-gray-800 rounded-lg border border-gray-700 p-2">
+    <div class="col-span-12 row-span-2 bg-gray-800 rounded-lg border border-gray-700 p-2">
       <h2 class="text-sm font-bold text-white mb-1">Local Pages</h2>
-      <div id="localPagesStatus" class="text-xs h-16 overflow-y-auto"></div>
+      <div id="localPagesStatus" class="text-sm h-9/10 grid grid-cols-3 grid-rows-2 gap-2"></div>
     </div>
   </div>
   <script src="main.js"></script>

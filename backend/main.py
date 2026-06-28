@@ -16,7 +16,8 @@ STATUS_CONFIG_PATH = os.path.join(os.path.dirname(__file__), "..", "conf.yaml")
 STATUS_CONFIG = yaml.safe_load(open(STATUS_CONFIG_PATH))
 BACKEND_PORT = STATUS_CONFIG["backend_port"]
 IGNORE_INTERFACES = set(STATUS_CONFIG.get("ignore_interfaces", []))
-HISTORY_RETENTION_SECONDS = 1800
+INTERFACE_ALIASES = STATUS_CONFIG.get("interface_aliases", {})
+HISTORY_RETENTION_SECONDS = 1800 # 30 minutes of history
 
 metrics_history = {
     "cpu": deque(maxlen=1800),
@@ -109,6 +110,9 @@ def get_system_metrics() -> SystemMetrics:
     for name, counters in net_per_iface.items():
         if name in IGNORE_INTERFACES:
             continue
+        if name not in INTERFACE_ALIASES:
+            continue
+        display_name = INTERFACE_ALIASES.get(name, name)
         prev = _prev_net.get(name, {"bytes_sent": 0, "bytes_recv": 0, "time": now})
         dt = now - prev["time"]
         if dt > 0:
@@ -118,8 +122,8 @@ def get_system_metrics() -> SystemMetrics:
             sent_mbps = 0
             recv_mbps = 0
         _prev_net[name] = {"bytes_sent": counters.bytes_sent, "bytes_recv": counters.bytes_recv, "time": now}
-        network.append(NetworkInterface(name=name, sent_mbps=round(sent_mbps, 2), recv_mbps=round(recv_mbps, 2)))
-    
+        network.append(NetworkInterface(name=display_name, sent_mbps=round(sent_mbps, 2), recv_mbps=round(recv_mbps, 2)))
+
     metrics = SystemMetrics(
         cpu_percent=round(cpu, 1),
         ram_percent=round(ram.percent, 1),
