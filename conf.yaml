@@ -1,0 +1,7 @@
+backend_port: 8050
+frontend_port: 3050
+ignore_interfaces:
+  - lo
+  - docker0
+  - virbr0
+  - tailscale0
