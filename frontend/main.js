@@ -35,10 +35,10 @@ function initCharts() {
 function createNetworkChart(ifaceName) {
   const container = document.getElementById('networkChartsContainer');
   const chartWrapper = document.createElement('div');
-  chartWrapper.className = 'bg-gray-700/50 rounded p-1';
+  chartWrapper.className = 'bg-gray-900/50 rounded p-1';
   chartWrapper.innerHTML = `
     <div class="text-xs text-gray-300 mb-1 truncate">${ifaceName}</div>
-    <div class="chart-container h-12">
+    <div class="chart-container h-16">
       <canvas id="netChart-${ifaceName}"></canvas>
     </div>
   `;
@@ -50,11 +50,11 @@ function createNetworkChart(ifaceName) {
     data: {
       labels: [],
       datasets: [
-        { label: 'TX', data: [], borderColor: '#6366f1', tension: 0.3, fill: false },
-        { label: 'RX', data: [], borderColor: '#22c55e', tension: 0.3, fill: false }
+        { label: 'TX', data: [], borderColor: '#6366f1', tension: 0.3, fill: false, borderWidth: 2 },
+        { label: 'RX', data: [], borderColor: '#22c55e', tension: 0.3, fill: false, borderWidth: 2 }
       ]
     },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { display: false } }, x: { ticks: { display: false } } }, plugins: { legend: { display: false } } }
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { display: false } }, x: { ticks: { display: false } } }, plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 6, font: { size: 8 }, color: '#9ca3af' } } } }
   });
 }
 
