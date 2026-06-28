@@ -35,10 +35,10 @@ function initCharts() {
 function createNetworkChart(ifaceName) {
   const container = document.getElementById('networkChartsContainer');
   const chartWrapper = document.createElement('div');
-  chartWrapper.className = 'mb-4';
+  chartWrapper.className = 'bg-gray-700/50 rounded p-1';
   chartWrapper.innerHTML = `
-    <div class="text-lg font-semibold text-gray-100 mb-1">${ifaceName}</div>
-    <div class="chart-container">
+    <div class="text-xs text-gray-300 mb-1 truncate">${ifaceName}</div>
+    <div class="chart-container h-12">
       <canvas id="netChart-${ifaceName}"></canvas>
     </div>
   `;
@@ -50,11 +50,11 @@ function createNetworkChart(ifaceName) {
     data: {
       labels: [],
       datasets: [
-        { label: 'TX', data: [], borderColor: '#6366f1', tension: 0.2, fill: false },
-        { label: 'RX', data: [], borderColor: '#22c55e', tension: 0.2, fill: false }
+        { label: 'TX', data: [], borderColor: '#6366f1', tension: 0.3, fill: false },
+        { label: 'RX', data: [], borderColor: '#22c55e', tension: 0.3, fill: false }
       ]
     },
-    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { color: '#9ca3af', callback: v => v + ' Mbps' } }, x: { ticks: { display: false } } }, plugins: { legend: { display: true, labels: { color: '#9ca3af' } } } }
+    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { display: false } }, x: { ticks: { display: false } } }, plugins: { legend: { display: false } } }
   });
 }
 
@@ -62,24 +62,20 @@ function updateStats(stats) {
   const container = document.getElementById('statsContainer');
   const order = ['5m', '15m', '30m', '1h', '2h'];
   container.innerHTML = `
-    <div class="grid grid-cols-5 gap-2 text-xs">
+    <div class="grid grid-cols-5 gap-2">
       ${order.map(label => {
         const data = stats[label];
         if (!data) return '';
         return `
-        <div class="bg-gray-700/50 rounded p-2">
-          <div class="font-bold text-white mb-1 text-sm">${label.toUpperCase()}</div>
-          <div class="space-y-0.5">
-            <div><span class="text-gray-400">CPU:</span> <span class="text-blue-400">${data.cpu.min}%</span> / <span class="text-red-400">${data.cpu.max}%</span> / <span class="text-indigo-400">${data.cpu.avg}%</span></div>
-            <div><span class="text-gray-400">RAM:</span> <span class="text-blue-400">${data.ram.min}%</span> / <span class="text-red-400">${data.ram.max}%</span> / <span class="text-indigo-400">${data.ram.avg}%</span></div>
+        <div class="bg-gray-900/50 rounded p-2">
+          <div class="font-bold text-white text-xs mb-1">${label.toUpperCase()}</div>
+          <div class="text-xs">
+            <div class="text-gray-400">CPU: <span class="text-blue-400">${data.cpu.min}</span> / <span class="text-red-400">${data.cpu.max}</span> / <span class="text-indigo-400">${data.cpu.avg}</span></div>
+            <div class="text-gray-400">RAM: <span class="text-blue-400">${data.ram.min}</span> / <span class="text-red-400">${data.ram.max}</span> / <span class="text-indigo-400">${data.ram.avg}</span></div>
           </div>
-          <div class="mt-1 space-y-0.5 border-t border-gray-600 pt-1">
+          <div class="mt-1 text-xs border-t border-gray-600 pt-1">
             ${Object.entries(data.network).map(([iface, net]) => `
-              <div class="leading-tight">
-                <span class="text-white text-xs">${iface}:</span>
-                <div class="text-gray-400">TX: <span class="text-blue-400">${net.sent.min}</span> / <span class="text-red-400">${net.sent.max}</span> / <span class="text-indigo-400">${net.sent.avg}</span></div>
-                <div class="text-gray-400">RX: <span class="text-blue-400">${net.recv.min}</span> / <span class="text-red-400">${net.recv.max}</span> / <span class="text-indigo-400">${net.recv.avg}</span></div>
-              </div>
+              <div class="truncate"><span class="text-white">${iface}:</span> TX <span class="text-blue-400">${net.sent.min}</span> / RX <span class="text-green-400">${net.recv.min}</span></div>
             `).join('')}
           </div>
         </div>
@@ -96,9 +92,11 @@ async function loadHistory() {
     
     cpuChart.data.labels = data.cpu.map(d => new Date(d.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     cpuChart.data.datasets[0].data = data.cpu.map(d => d.val);
+    cpuChart.update();
     
     ramChart.data.labels = data.ram.map(d => new Date(d.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
     ramChart.data.datasets[0].data = data.ram.map(d => d.val);
+    ramChart.update();
     
     document.getElementById('networkChartsContainer').innerHTML = '';
     for (const [iface, values] of Object.entries(data.network)) {
@@ -106,11 +104,8 @@ async function loadHistory() {
       networkCharts[iface].data.labels = values.map(d => new Date(d.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
       networkCharts[iface].data.datasets[0].data = values.map(d => d.sent);
       networkCharts[iface].data.datasets[1].data = values.map(d => d.recv);
+      networkCharts[iface].update();
     }
-    
-    cpuChart.update();
-    ramChart.update();
-    Object.values(networkCharts).forEach(c => c.update());
   } catch (e) {
     console.error('Failed to load history:', e);
   }
@@ -125,27 +120,22 @@ async function loadStats() {
     console.error('Failed to load stats:', e);
   }
 }
- 
- function updateInternetStatus(data) {
+
+function updateInternetStatus(data) {
   const el = document.getElementById('internetPing');
   const listEl = document.getElementById('internetPingList');
-  const txt = document.getElementById('internetText');
   if (data.online && data.pings.length > 0) {
     el.textContent = data.pings[0] + ' ms';
-    el.className = 'text-6xl font-bold mb-2 text-green-400 status-online';
+    el.className = 'text-2xl font-bold text-green-400';
     if (data.pings.length > 1) {
-      listEl.innerHTML = data.pings.slice(1).map(p => `<div class="text-2xl font-bold">${p} ms</div>`).join('');
+      listEl.innerHTML = data.pings.slice(1).map(p => `<span class="mr-2">${p} ms</span>`).join('');
     } else {
       listEl.innerHTML = '';
     }
-    txt.textContent = 'Online';
-    txt.className = 'text-lg text-green-400';
   } else {
     el.textContent = '--';
-    el.className = 'text-6xl font-bold mb-2 text-red-400 status-offline';
+    el.className = 'text-2xl font-bold text-red-400';
     listEl.innerHTML = '';
-    txt.textContent = data.error || 'Offline';
-    txt.className = 'text-lg text-red-400';
   }
 }
 
