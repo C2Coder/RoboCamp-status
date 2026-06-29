@@ -10,7 +10,7 @@ async function loadConfig() {
     const text = await res.text();
     const match = text.match(/backend_port:\s*(\d+)/);
     if (match) {
-      API_BASE = `http://localhost:${match[1]}`;
+      API_BASE = `${window.location.protocol}//${window.location.hostname}:${match[1]}`;
     }
   } catch (err) {
     console.log('Failed to load config:', err);
