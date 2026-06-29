@@ -17,7 +17,36 @@ make stop         # Stop services
 
 ## Configuration
 
-Edit `conf.yaml` to change `backend_port` and `frontend_port`.
+Edit `conf.yaml` to change `backend_port`, `frontend_port`, and network interface aliases.
+
+### Network Interfaces
+
+The `interface_aliases` section maps your system's network interface names to display labels (e.g. `WAN`, `LAN`). Interface names vary by system, so update them to match your hardware.
+
+Find your interfaces with:
+```bash
+ip -br link
+```
+
+Then update `conf.yaml`, for example:
+```yaml
+interface_aliases:
+  eno1: "WAN"
+  enx00e04c47bfbd: "LAN"
+```
+
+Only interfaces listed here will be shown in the dashboard.
+
+## Deployment
+
+### Systemd (recommended for production)
+
+```bash
+sudo ./systemd/install-services.sh
+sudo systemctl enable --now robocamp-status-backend robocamp-status-frontend
+```
+
+Logs: `journalctl -u robocamp-status-backend -u robocamp-status-frontend -f`
 
 ## API Endpoints
 
