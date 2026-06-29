@@ -1,0 +1,14 @@
+[Unit]
+Description=RoboCamp Status Backend
+After=network.target
+
+[Service]
+Type=simple
+User=c2coder
+WorkingDirectory=/home/c2coder/Codes/RoboCamp/RoboCamp-status/backend
+ExecStart=/home/c2coder/Codes/RoboCamp/RoboCamp-status/.venv/bin/python3 -m uvicorn main:app --host 0.0.0.0 --port 8050
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+[Unit]
+Description=RoboCamp Status Frontend
+After=network.target
+
+[Service]
+Type=simple
+User=c2coder
+WorkingDirectory=/home/c2coder/Codes/RoboCamp/RoboCamp-status/frontend
+ExecStart=/home/c2coder/Codes/RoboCamp/RoboCamp-status/.venv/bin/python3 server.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
