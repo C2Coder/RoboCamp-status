@@ -2,7 +2,7 @@ let API_BASE = "http://localhost:8001";
 let cpuChart, ramChart;
 let networkCharts = {};
 let statsCache = {};
-const MAX_HISTORY = 30; // 5 minutes of history at 1-second intervals
+const MAX_HISTORY = 300;
 
 async function loadConfig() {
   try {
@@ -91,21 +91,24 @@ async function loadHistory() {
   try {
     const resp = await fetch(`${API_BASE}/status/history`);
     const data = await resp.json();
+    const now = Date.now() / 1000;
+    const cutoff = now - 600;
     
-    cpuChart.data.labels = data.cpu.map(d => new Date(d.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    cpuChart.data.datasets[0].data = data.cpu.map(d => d.val);
+    cpuChart.data.labels = data.cpu.filter(d => d.ts >= cutoff).map(d => new Date(d.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    cpuChart.data.datasets[0].data = data.cpu.filter(d => d.ts >= cutoff).map(d => d.val);
     cpuChart.update();
     
-    ramChart.data.labels = data.ram.map(d => new Date(d.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    ramChart.data.datasets[0].data = data.ram.map(d => d.val);
+    ramChart.data.labels = data.ram.filter(d => d.ts >= cutoff).map(d => new Date(d.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    ramChart.data.datasets[0].data = data.ram.filter(d => d.ts >= cutoff).map(d => d.val);
     ramChart.update();
     
     document.getElementById('networkChartsContainer').innerHTML = '';
     for (const [iface, values] of Object.entries(data.network)) {
       createNetworkChart(iface);
-      networkCharts[iface].data.labels = values.map(d => new Date(d.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-      networkCharts[iface].data.datasets[0].data = values.map(d => d.sent);
-      networkCharts[iface].data.datasets[1].data = values.map(d => d.recv);
+      const filtered = values.filter(d => d.ts >= cutoff);
+      networkCharts[iface].data.labels = filtered.map(d => new Date(d.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      networkCharts[iface].data.datasets[0].data = filtered.map(d => d.sent);
+      networkCharts[iface].data.datasets[1].data = filtered.map(d => d.recv);
       networkCharts[iface].update();
     }
   } catch (e) {

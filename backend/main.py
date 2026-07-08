@@ -169,13 +169,14 @@ TIMEFRAMES = {"5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200}
 @app.get("/status/history")
 def get_history():
     now = time.time()
+    cutoff = now - 600
     history = {
-        "cpu": [{"ts": ts, "val": val} for ts, val in metrics_history["cpu"]],
-        "ram": [{"ts": ts, "val": val} for ts, val in metrics_history["ram"]],
+        "cpu": [{"ts": ts, "val": val} for ts, val in metrics_history["cpu"] if ts >= cutoff],
+        "ram": [{"ts": ts, "val": val} for ts, val in metrics_history["ram"] if ts >= cutoff],
         "network": {}
     }
     for iface, data in metrics_history["network"].items():
-        history["network"][iface] = [{"ts": ts, "sent": sent, "recv": recv} for ts, sent, recv in data]
+        history["network"][iface] = [{"ts": ts, "sent": sent, "recv": recv} for ts, sent, recv in data if ts >= cutoff]
     return history
 
 @app.get("/status/stats")
